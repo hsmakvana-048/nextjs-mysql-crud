@@ -3,12 +3,13 @@ import { connectDB } from '@/lib/db';
 
 export async function GET(
   request: Request,
-  { params }: { params: { id: string } }
+  { params }: { params: Promise<{ id: string }> }
 ) {
   try {
     const connection = await connectDB();
+    const { id } = await params;
     const [rows] = await connection.execute<any[]>('SELECT * FROM student WHERE id = ?', [
-      params.id,
+      id,
     ]);
     await connection.end();
     
@@ -27,14 +28,15 @@ export async function GET(
 
 export async function PUT(
   request: Request,
-  { params }: { params: { id: string } }
+  { params }: { params: Promise<{ id: string }> }
 ) {
   try {
     const body = await request.json();
     const connection = await connectDB();
+    const { id } = await params;
     await connection.execute(
       'UPDATE student SET name = ?, age = ?, course = ? WHERE id = ?',
-      [body.name, body.age, body.course, params.id]
+      [body.name, body.age, body.course, id]
     );
     await connection.end();
     return NextResponse.json({ message: 'Student updated' });
@@ -45,11 +47,12 @@ export async function PUT(
 
 export async function DELETE(
   request: Request,
-  { params }: { params: { id: string } }
+  { params }: { params: Promise<{ id: string }> }
 ) {
   try {
     const connection = await connectDB();
-    await connection.execute('DELETE FROM student WHERE id = ?', [params.id]);
+    const { id } = await params;
+    await connection.execute('DELETE FROM student WHERE id = ?', [id]);
     await connection.end();
     return NextResponse.json({ message: 'Student deleted' });
   } catch (error: any) {
